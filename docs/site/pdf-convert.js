@@ -5,7 +5,10 @@ const file = document.querySelector("#file"), drop = document.querySelector("#dr
 const escapeMarkdown = (text) => text.replace(/([\\`*_{}\[\]<>()#+!|])/g, "\\$1");
 
 async function convert(pdfFile) {
-  title.textContent = pdfFile.name.toUpperCase(); status.textContent = "Reading PDF…";
+  title.textContent = pdfFile.name.toUpperCase();
+  document.querySelector("#fileName").textContent = pdfFile.name;
+  document.querySelector("#fileMeta").textContent = `${(pdfFile.size / 1024 / 1024).toFixed(2)} MB · local only`;
+  status.textContent = "Reading PDF…";
   const pdf = await pdfjsLib.getDocument({ data: await pdfFile.arrayBuffer() }).promise, pages = [];
   for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
     status.textContent = `Converting page ${pageNumber} of ${pdf.numPages}…`;
@@ -20,7 +23,9 @@ async function convert(pdfFile) {
   count.textContent = `${output.value.trim().split(/\s+/).filter(Boolean).length} words`;
 }
 async function handle(pdfFile) { if (!pdfFile) return; try { await convert(pdfFile); } catch (error) { status.textContent = error.message || "Could not read this PDF."; output.value = ""; count.textContent = "Conversion unavailable"; } }
-drop.onclick = () => file.click(); file.onchange = () => handle(file.files[0]);
+drop.onclick = () => file.click();
+drop.onkeydown = (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); file.click(); } };
+file.onchange = () => handle(file.files[0]);
 ["dragenter", "dragover"].forEach((event) => drop.addEventListener(event, (e) => { e.preventDefault(); drop.classList.add("drag"); }));
 ["dragleave", "drop"].forEach((event) => drop.addEventListener(event, (e) => { e.preventDefault(); drop.classList.remove("drag"); }));
 drop.addEventListener("drop", (event) => handle(event.dataTransfer.files[0]));
